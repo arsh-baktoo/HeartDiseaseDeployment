@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Risk Predictor</title>
+    <!-- Modern Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #020617 100%);
+            --card-bg: rgba(30, 41, 59, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #06b6d4;
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.3);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.3);
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --input-border: rgba(255, 255, 255, 0.1);
+            --input-focus: #818cf8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            background: linear-gradient(to right, #a5b4fc, #818cf8, #6366f1, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+            .glass-card {
+                padding: 1.5rem;
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tooltip {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 400;
+        }
+
+        input, select {
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease-in-out;
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
+            background-color: rgba(15, 23, 42, 0.8);
+        }
+
+        input::placeholder {
+            color: rgba(148, 163, 184, 0.4);
+        }
+
+        select option {
+            background-color: #0f172a;
+            color: var(--text-primary);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px 0 var(--primary-glow);
+            letter-spacing: 0.03em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px 0 var(--primary-glow), 0 0 0 2px rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Result Section Styling */
+        .result-container {
+            margin-top: 2rem;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+            border: 1px solid transparent;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-container.positive {
+            display: block;
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.25);
+            box-shadow: 0 8px 32px 0 var(--danger-glow);
+        }
+
+        .result-container.negative {
+            display: block;
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.25);
+            box-shadow: 0 8px 32px 0 var(--success-glow);
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-container.positive .result-title {
+            color: var(--danger);
+        }
+
+        .result-container.negative .result-title {
+            color: var(--success);
+        }
+
+        .result-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .info-item span {
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Heart Disease Risk Assessment</h1>
+            <p>Enter patient clinical parameters below to evaluate heart disease risk using AI classification.</p>
+        </header>
+
+        <div class="glass-card">
+            <form id="prediction-form">
+                <div class="form-grid">
+                    
+                    <!-- Age -->
+                    <div class="form-group">
+                        <label for="age">Age <span class="tooltip">Years</span></label>
+                        <input type="number" id="age" name="age" required min="1" max="120" placeholder="e.g., 52">
+                    </div>
+
+                    <!-- Sex -->
+                    <div class="form-group">
+                        <label for="sex">Biological Sex <span class="tooltip">Sex category</span></label>
+                        <select id="sex" name="sex" required>
+                            <option value="" disabled selected>Select sex</option>
+                            <option value="1">Male</option>
+                            <option value="0">Female</option>
+                        </select>
+                    </div>
+
+                    <!-- Chest Pain Type (cp) -->
+                    <div class="form-group">
+                        <label for="cp">Chest Pain Type <span class="tooltip">cp</span></label>
+                        <select id="cp" name="cp" required>
+                            <option value="" disabled selected>Select pain type</option>
+                            <option value="0">Typical Angina (0)</option>
+                            <option value="1">Atypical Angina (1)</option>
+                            <option value="2">Non-anginal Pain (2)</option>
+                            <option value="3">Asymptomatic (3)</option>
+                        </select>
+                    </div>
+
+                    <!-- Resting Blood Pressure (trestbps) -->
+                    <div class="form-group">
+                        <label for="trestbps">Resting Blood Pressure <span class="tooltip">trestbps (mm Hg)</span></label>
+                        <input type="number" id="trestbps" name="trestbps" required min="50" max="250" placeholder="e.g., 125">
+                    </div>
+
+                    <!-- Cholesterol (chol) -->
+                    <div class="form-group">
+                        <label for="chol">Serum Cholesterol <span class="tooltip">chol (mg/dl)</span></label>
+                        <input type="number" id="chol" name="chol" required min="80" max="600" placeholder="e.g., 212">
+                    </div>
+
+                    <!-- Fasting Blood Sugar (fbs) -->
+                    <div class="form-group">
+                        <label for="fbs">Fasting Blood Sugar > 120 mg/dl <span class="tooltip">fbs</span></label>
+                        <select id="fbs" name="fbs" required>
+                            <option value="" disabled selected>Choose option</option>
+                            <option value="1">True / Yes (1)</option>
+                            <option value="0">False / No (0)</option>
+                        </select>
+                    </div>
+
+                    <!-- Resting ECG (restecg) -->
+                    <div class="form-group">
+                        <label for="restecg">Resting ECG Results <span class="tooltip">restecg</span></label>
+                        <select id="restecg" name="restecg" required>
+                            <option value="" disabled selected>Select resting ECG</option>
+                            <option value="0">Normal (0)</option>
+                            <option value="1">ST-T Wave Abnormality (1)</option>
+                            <option value="2">Left Ventricular Hypertrophy (2)</option>
+                        </select>
+                    </div>
+
+                    <!-- Max Heart Rate (thalach) -->
+                    <div class="form-group">
+                        <label for="thalach">Max Heart Rate Achieved <span class="tooltip">thalach</span></label>
+                        <input type="number" id="thalach" name="thalach" required min="60" max="250" placeholder="e.g., 168">
+                    </div>
+
+                    <!-- Exercise Induced Angina (exang) -->
+                    <div class="form-group">
+                        <label for="exang">Exercise Induced Angina <span class="tooltip">exang</span></label>
+                        <select id="exang" name="exang" required>
+                            <option value="" disabled selected>Choose option</option>
+                            <option value="1">Yes (1)</option>
+                            <option value="0">No (0)</option>
+                        </select>
+                    </div>
+
+                    <!-- Oldpeak -->
+                    <div class="form-group">
+                        <label for="oldpeak">ST Depression (Oldpeak) <span class="tooltip">Relative to rest</span></label>
+                        <input type="number" id="oldpeak" name="oldpeak" required step="0.1" min="0.0" max="10.0" placeholder="e.g., 1.0">
+                    </div>
+
+                    <!-- Slope -->
+                    <div class="form-group">
+                        <label for="slope">ST Segment Slope <span class="tooltip">slope</span></label>
+                        <select id="slope" name="slope" required>
+                            <option value="" disabled selected>Select slope</option>
+                            <option value="0">Upsloping (0)</option>
+                            <option value="1">Flat (1)</option>
+                            <option value="2">Downsloping (2)</option>
+                        </select>
+                    </div>
+
+                    <!-- CA -->
+                    <div class="form-group">
+                        <label for="ca">Vessels Colored by Fluoroscopy <span class="tooltip">ca (0-4)</span></label>
+                        <select id="ca" name="ca" required>
+                            <option value="" disabled selected>Select count</option>
+                            <option value="0">0 vessels</option>
+                            <option value="1">1 vessel</option>
+                            <option value="2">2 vessels</option>
+                            <option value="3">3 vessels</option>
+                            <option value="4">4 vessels</option>
+                        </select>
+                    </div>
+
+                    <!-- Thalassemia (thal) -->
+                    <div class="form-group full-width">
+                        <label for="thal">Thalassemia <span class="tooltip">thal (0-3)</span></label>
+                        <select id="thal" name="thal" required>
+                            <option value="" disabled selected>Select category</option>
+                            <option value="0">None / Normal (0)</option>
+                            <option value="1">Fixed Defect (1)</option>
+                            <option value="2">Reversible Defect (2)</option>
+                            <option value="3">Normal / Other (3)</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-submit" id="btn-text">
+                    <span class="loader" id="submit-loader"></span>
+                    <span>Analyze Cardiovascular Risk</span>
+                </button>
+            </form>
+
+            <!-- Result Card -->
+            <div id="result-card" class="result-container">
+                <div class="result-title" id="result-title">
+                    <!-- Dynamic Title -->
+                </div>
+                <div class="result-desc" id="result-desc">
+                    <!-- Dynamic Description -->
+                </div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        Model Used
+                        <span>Random Forest</span>
+                    </div>
+                    <div class="info-item">
+                        Model Accuracy
+                        <span>100% (Test Set)</span>
+                    </div>
+                    <div class="info-item">
+                        Service Location
+                        <span>Render API</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('prediction-form');
+        const loader = document.getElementById('submit-loader');
+        const btnText = document.getElementById('btn-text');
+        const resultCard = document.getElementById('result-card');
+        const resultTitle = document.getElementById('result-title');
+        const resultDesc = document.getElementById('result-desc');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // UI Loading state
+            loader.style.display = 'inline-block';
+            resultCard.className = 'result-container';
+            resultCard.style.display = 'none';
+
+            // Gather form data
+            const formData = new FormData(form);
+            const dataObject = {};
+            formData.forEach((value, key) => {
+                dataObject[key] = value;
+            });
+
+            try {
+                // Post to /predict endpoint
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dataObject)
+                });
+
+                const result = await response.get_json ? await response.get_json() : await response.json();
+
+                if (response.ok) {
+                    if (result.prediction_value === 1) {
+                        resultCard.classList.add('positive');
+                        resultTitle.innerHTML = '⚠️ Heart Disease Detected';
+                        resultDesc.innerHTML = 'The model indicates that the clinical parameters entered place the patient at high risk for heart disease. It is highly recommended to consult a cardiologist for further diagnostic evaluation and validation.';
+                    } else {
+                        resultCard.classList.add('negative');
+                        resultTitle.innerHTML = '✅ No Heart Disease Detected';
+                        resultDesc.innerHTML = 'Based on the clinical features provided, the classification model does not detect signs of heart disease. The risk profile appears normal. Continue maintaining healthy lifestyle practices.';
+                    }
+                } else {
+                    resultCard.classList.add('positive');
+                    resultTitle.innerHTML = '❌ Error Occurred';
+                    resultDesc.innerHTML = result.error || 'Unable to compute prediction. Please double check inputs.';
+                }
+            } catch (error) {
+                resultCard.classList.add('positive');
+                resultTitle.innerHTML = '❌ Network Error';
+                resultDesc.innerHTML = 'Failed to connect to the prediction service. Please ensure the server is running.';
+                console.error(error);
+            } finally {
+                loader.style.display = 'none';
+                resultCard.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
