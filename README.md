@@ -3,7 +3,7 @@
 This project implements a machine learning system that predicts whether a patient is at risk of heart disease based on clinical parameters. It includes data preprocessing, model training, a Flask REST API, a dynamic Web UI, and cloud deployment.
 
 ## Render Deployment URL
-Live Web App and REST API: **[Insert Render Deployment URL here]**
+Live Web App and REST API: **https://heartdiseasedeployment-9117.onrender.com**
 
 ---
 
